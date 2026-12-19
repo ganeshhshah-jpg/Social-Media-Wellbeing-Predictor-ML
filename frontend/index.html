@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="description"
+        content="Explore how your social media habits, sleep, activity and daily routines relate to student well-being.">
+
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="color-scheme" content="light dark">
+
+  <title>Mental Health Predictor — Student Well-being</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <script>
+    (() => {
+      let theme;
+
+      try {
+        theme = localStorage.getItem("mhp-theme");
+      } catch {}
+
+      if (!["light", "dark"].includes(theme)) {
+        theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+
+  <script type="module" src="js/app.js"></script>
+</head>
+
+<body>
+  <a href="#assessment" class="skip-link">Skip to assessment</a>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#home" aria-label="Mental Health Predictor home">
+        <img src="assets/favicon.svg" width="40" height="40" alt="">
+        <span>Mental Health <strong>Predictor</strong></span>
+      </a>
+
+      <nav aria-label="Main navigation">
+        <a href="#how" class="nav-link">How it works</a>
+
+        <span id="api-status"
+              class="status-pill"
+              role="status"
+              aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="api-status-text">Checking API</span>
+        </span>
+
+        <button id="theme-toggle"
+                class="icon-button"
+                type="button"
+                aria-label="Toggle dark mode"
+                aria-pressed="false">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.8 13.1A9 9 0 0 1 10.9 3.2a9 9 0 1 0 9.9 9.9Z"/>
+          </svg>
+
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="home" class="container">
+    <aside id="offline-banner" class="offline-banner" hidden role="alert">
+      <div>
+        <strong>The prediction service is offline.</strong>
+        <p>
+          You can still complete your assessment. Inside
+          <code>backend/</code>, run
+          <code>uvicorn main:app --reload</code>.
+        </p>
+      </div>
+
+      <button class="button secondary small" id="retry-api" type="button">
+        Check again
+      </button>
+    </aside>
+
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="sparkle" aria-hidden="true">✦</span>
+          STUDENT WELL-BEING
+        </div>
+
+        <h1 id="hero-title">
+          Small habits.<br>
+          <span>A healthier mind.</span>
+        </h1>
+
+        <p>
+          Explore how your digital habits and daily routine relate
+          to your mental well-being.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#assessment" class="button primary" id="start-assessment">
+            Start assessment
+            <span aria-hidden="true">→</span>
+          </a>
+
+          <span class="time-label">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+            About 2 minutes
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <img src="assets/landscape.svg" alt="">
+      </div>
+    </section>
+
+    <section id="assessment"
+             class="assessment"
+             aria-labelledby="assessment-title">
+
+      <div id="wizard" class="surface wizard">
+        <div class="wizard-top">
+          <div>
+            <span class="eyebrow" id="step-counter">STEP 1 OF 4</span>
+            <h2 id="assessment-title" tabindex="-1">About you</h2>
+          </div>
+
+          <div class="progress-summary">
+            <span id="progress-label">25% complete</span>
+
+            <div class="progress-track"
+                 role="progressbar"
+                 aria-label="Assessment progress"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="25"
+                 id="progress">
+              <div id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <ol class="steps" aria-label="Assessment steps">
+          <li data-step="0" class="active" aria-current="step">
+            <span class="step-number">1</span>
+            <span>About you</span>
+          </li>
+          <li data-step="1">
+            <span class="step-number">2</span>
+            <span>Social media</span>
+          </li>
+          <li data-step="2">
+            <span class="step-number">3</span>
+            <span>Lifestyle</span>
+          </li>
+          <li data-step="3">
+            <span class="step-number">4</span>
+            <span>Review</span>
+          </li>
+        </ol>
+
+        <form id="assessment-form" novalidate>
+          <!-- Step 1 -->
+          <section class="panel" data-panel="0">
+            <p class="step-description">
+              Let's start with a few details about you.
+              All fields are required.
+            </p>
+
+            <div class="form-grid">
+              <div class="field" data-field="age">
+                <label for="age">Age</label>
+
+                <div class="input-suffix">
+                  <input id="age"
+                         name="age"
+                         type="number"
+                         inputmode="numeric"
+                         min="10"
+                         max="100"
+                         step="1"
+                         placeholder="e.g. 21"
+                         required>
+                  <span>years</span>
+                </div>
+
+                <small class="hint">Between 10 and 100 years</small>
+              </div>
+
+              <fieldset class="field" data-field="gender">
+                <legend>Gender</legend>
+                <div class="choice-grid two" id="gender-options"></div>
+              </fieldset>
+
+              <div class="field full" data-field="country">
+                <label for="country">Country</label>
+
+                <div class="country-search">
+                  <div class="search-input">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="10.5" cy="10.5" r="6.5"/>
+                      <path d="m16 16 5 5"/>
+                    </svg>
+
+                    <input id="country"
+                           name="country"
+                           type="text"
+                           role="combobox"
+                           aria-autocomplete="list"
+                           aria-expanded="false"
+                           aria-controls="country-options"
+                           autocomplete="off"
+                           spellcheck="false"
+                           placeholder="Search for your country"
+                           required>
+
+                    <button type="button"
+                            id="country-toggle"
+                            aria-label="Show country options"
+                            tabindex="-1">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div id="country-options"
+                       class="country-options"
+                       role="listbox"
+                       aria-label="Countries"
+                       hidden></div>
+                </div>
+              </div>
+
+              <fieldset class="field full" data-field="academic_level">
+                <legend>Academic level</legend>
+                <div class="choice-grid academic-grid"
+                     id="academic-options"></div>
+              </fieldset>
+            </div>
+          </section>
+
+          <!-- Step 2 -->
+          <section class="panel" data-panel="1" hidden>
+            <p class="step-description">
+              Tell us about a typical day online.
+            </p>
+
+            <div class="form-grid">
+              <fieldset class="field full" data-field="most_used_platform">
+                <legend>Most used platform</legend>
+                <div class="choice-grid platform-grid"
+                     id="platform-options"></div>
+              </fieldset>
+
+              <fieldset class="field full" data-field="purpose_of_use">
+                <legend>Primary purpose of use</legend>
+                <div class="choice-grid purpose-grid"
+                     id="purpose-options"></div>
+              </fieldset>
+
+              <div id="usage-field" class="full"></div>
+
+              <div class="field full" data-field="daily_unlocks">
+                <label for="daily_unlocks">Daily phone unlocks</label>
+
+                <div class="stepper">
+                  <button type="button"
+                          data-delta="-1"
+                          aria-label="Decrease daily unlocks">−</button>
+
+                  <input type="number"
+                         id="daily_unlocks"
+                         name="daily_unlocks"
+                         min="0"
+                         step="1"
+                         placeholder="0"
+                         inputmode="numeric"
+                         required>
+
+                  <button type="button"
+                          data-delta="1"
+                          aria-label="Increase daily unlocks">+</button>
+                </div>
+
+                <small class="hint">
+                  An estimate is fine. Check your device's screen time
+                  settings if you're unsure.
+                </small>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 3 -->
+          <section class="panel" data-panel="2" hidden>
+            <p class="step-description">
+              A few questions about your daily routine and stress.
+            </p>
+
+            <div class="form-grid">
+              <div id="lifestyle-fields" class="full slider-list"></div>
+
+              <aside class="warning full" id="hours-warning" hidden
+                     role="status">
+                Your study, sleep and physical activity total more than
+                24 hours. Please double-check your estimates.
+                You can still continue.
+              </aside>
+
+              <fieldset class="field full" data-field="stress_level">
+                <legend>How would you describe your stress level?</legend>
+                <div class="choice-grid stress-grid"
+                     id="stress-options"></div>
+              </fieldset>
+            </div>
+          </section>
+
+          <!-- Step 4 -->
+          <section class="panel" data-panel="3" hidden>
+            <p class="step-description">
+              Check your answers before generating your well-being score.
+            </p>
+
+            <div id="review"></div>
+
+            <p class="privacy-note">
+              Your answers are sent to the configured prediction service
+              when you select Get my score. Unfinished progress is stored
+              in this browser tab.
+            </p>
+          </section>
+
+          <div id="loading-skeleton"
+               class="skeleton"
+               role="status"
+               hidden>
+            <span class="sr-only">Generating your prediction…</span>
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
+
+          <div id="form-message" role="alert" class="form-message" hidden></div>
+
+          <div class="form-actions">
+            <button type="button"
+                    class="button secondary"
+                    id="back"
+                    hidden>
+              <span aria-hidden="true">←</span>
+              Back
+            </button>
+
+            <span class="save-note" id="save-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5" y="10" width="14" height="11" rx="3"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+              </svg>
+              Saved in this tab
+            </span>
+
+            <button type="submit" class="button primary" id="next">
+              <span id="next-label">Continue</span>
+              <span id="next-arrow" aria-hidden="true">→</span>
+              <span id="submit-spinner" class="spinner" hidden></span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Results are populated only after a successful API response. -->
+      <section id="results"
+               class="results"
+               aria-labelledby="result-title"
+               hidden>
+        <div class="result-header">
+          <div>
+            <div class="eyebrow">YOUR PERSONAL SNAPSHOT</div>
+            <h2 id="result-title" tabindex="-1">Your well-being score</h2>
+          </div>
+
+          <span class="result-date" id="result-date"></span>
+        </div>
+
+        <div class="result-grid">
+          <article class="surface score-card">
+            <div class="gauge"
+                 id="gauge"
+                 role="img"
+                 aria-label="Predicted well-being score">
+
+              <svg viewBox="0 0 220 220" aria-hidden="true">
+                <circle class="gauge-track"
+                        cx="110" cy="110" r="94"
+                        pathLength="100"/>
+
+                <circle class="gauge-value"
+                        id="gauge-value"
+                        cx="110" cy="110" r="94"
+                        pathLength="100"
+                        stroke-dasharray="100"
+                        stroke-dashoffset="100"/>
+              </svg>
+
+              <div class="gauge-center">
+                <strong id="score-number">0.00</strong>
+                <span>out of 10</span>
+              </div>
+            </div>
+
+            <span id="score-category" class="score-category"></span>
+
+            <p id="interpretation"></p>
+
+            <div class="score-band" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+              <i id="band-marker"></i>
+            </div>
+
+            <div class="band-labels">
+              <span>0</span>
+              <span>5</span>
+              <span>7</span>
+              <span>8.5</span>
+              <span>10</span>
+            </div>
+
+            <p class="score-caption">
+              A model estimate, not a clinical assessment.
+            </p>
+          </article>
+
+          <div class="result-side">
+            <article class="surface tips-card">
+              <div class="card-title">
+                <span class="card-icon" aria-hidden="true">✦</span>
+                <h3>Small steps for you</h3>
+              </div>
+
+              <ul class="tips-list" id="tips"></ul>
+            </article>
+
+            <article class="surface chart-card">
+              <div class="chart-heading">
+                <h3>Your inputs at a glance</h3>
+                <span>Hours/day</span>
+              </div>
+
+              <div id="chart" class="chart"></div>
+            </article>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="button secondary" id="restart" type="button">
+            ↻ Start over
+          </button>
+
+          <button class="button secondary" id="edit-answers" type="button">
+            Edit answers
+          </button>
+
+          <button class="button primary" id="download" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+            </svg>
+            Download result
+          </button>
+        </div>
+
+        <p id="result-announcement"
+           class="sr-only"
+           role="status"
+           aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section id="how" class="how-section" aria-labelledby="how-title">
+      <div class="section-intro">
+        <div class="eyebrow">A LITTLE MORE CONTEXT</div>
+        <h2 id="how-title">How it works</h2>
+      </div>
+
+      <div class="how-grid">
+        <article>
+          <div class="how-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="4" width="14" height="17" rx="3"/>
+              <path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/>
+            </svg>
+          </div>
+          <h3>Share your routine</h3>
+          <p>
+            Answer a few simple questions about social media, sleep,
+            studying and daily activity.
+          </p>
+        </article>
+
+        <article>
+          <div class="how-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 19h18M5 15l5-5 4 3 6-8M15 5h5v5"/>
+            </svg>
+          </div>
+          <h3>Explore your score</h3>
+          <p>
+            A trained machine-learning model estimates a score from
+            patterns in student lifestyle data.
+          </p>
+        </article>
+
+        <article>
+          <div class="how-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21V11M12 16C4 16 3 10 3 6c6 0 9 3 9 10ZM12 12C12 5 16 3 21 3c0 6-3 9-9 9Z"/>
+            </svg>
+          </div>
+          <h3>Find a small next step</h3>
+          <p>
+            Get practical, non-clinical suggestions that you can
+            adapt to your own circumstances.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <img src="assets/favicon.svg" width="30" height="30" alt="">
+        Mental Health Predictor
+      </div>
+
+      <p>
+        This tool is for educational purposes only and is not a medical
+        diagnosis. If you are struggling, please reach out to a qualified
+        professional or someone you trust.
+      </p>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toasts"
+       aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <p>Please enable JavaScript to use the assessment.</p>
+  </noscript>
+</body>
+</html>
