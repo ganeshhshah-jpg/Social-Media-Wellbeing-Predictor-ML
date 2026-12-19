@@ -95,7 +95,13 @@ async function request(path, options = {}, timeout = REQUEST_TIMEOUT_MS) {
 }
 
 export async function checkHealth() {
-  await request("/", { method: "GET" }, 5000);
+  const isLocal = ["localhost", "127.0.0.1", "::1", "[::1]"]
+    .includes(window.location.hostname);
+
+  const healthTimeout = isLocal ? 5000 : 90_000;
+
+  await request("/", { method: "GET" }, healthTimeout);
+
   return true;
 }
 
