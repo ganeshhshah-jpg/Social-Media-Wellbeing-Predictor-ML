@@ -9,7 +9,24 @@ A student well-being prediction dashboard built with FastAPI, machine learning a
 ![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=black)
 ![License](https://img.shields.io/badge/License-MIT-6851C8)
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20Application-6250C7?style=for-the-badge&logo=render&logoColor=white)](https://mental-health-predictor.onrender.com)
+[![FastAPI Docs](https://img.shields.io/badge/API%20Docs-Swagger%20UI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://mental-health-predictor-api.onrender.com/docs)
+
 ![Mental Health Predictor](screenshot.png)
+
+## Live Demo
+
+| Service | Link |
+|---|---|
+| Web Application | [Launch Mental Health Predictor](https://social-media-wellbeing-predictor-ml-2.onrender.com/) |
+| Backend API | [FastAPI Backend](https://social-media-wellbeing-predictor-ml-1.onrender.com/) |
+| API Documentation | [Swagger UI](https://social-media-wellbeing-predictor-ml-1.onrender.com/docs) |
+| Alternative API Documentation | [ReDoc](https://social-media-wellbeing-predictor-ml-1.onrender.com/redoc) |
+
+> **Note:** The backend is hosted on Render's free web service tier.
+> After a period of inactivity, the prediction service may take
+> approximately a minute or longer to start. Please wait for the
+> API status to display "API online" before submitting your assessment.
 
 ## Overview
 
@@ -72,23 +89,26 @@ accessible controls and an easy-to-follow assessment experience.
        width="350">
 </p>
 
-## Technology stack
+## Technology Stack
 
 | Layer | Technology |
 |---|---|
 | Frontend | Semantic HTML5 |
-| Styling | CSS variables, Grid and Flexbox |
-| Interaction | Vanilla JavaScript ES modules |
+| Styling | CSS3, Flexbox, Grid and CSS Variables |
+| Interaction | Vanilla JavaScript ES Modules |
 | Graphics | SVG and CSS |
 | Typography | DM Sans and Manrope |
 | Backend | FastAPI |
 | Validation | Pydantic |
-| Model | Existing scikit-learn pipeline |
-| Data processing | pandas |
-| Serialization | joblib |
-| ASGI server | Uvicorn |
-
-No npm installation, frontend framework or bundler is required.
+| Machine Learning | Scikit-learn |
+| Algorithm | Random Forest Regression |
+| Data Processing | Pandas and NumPy |
+| Model Serialization | Joblib |
+| ASGI Server | Uvicorn |
+| Backend Hosting | Render Web Service |
+| Frontend Hosting | Render Static Site |
+| Version Control | Git and GitHub |
+| Deployment | GitHub-connected automatic deployments |
 
 ## Project structure
 
@@ -193,6 +213,8 @@ http://127.0.0.1:5500
 
 Do not open `index.html` directly using a `file://` URL.
 JavaScript modules should be served over HTTP.
+
+
 
 ## Configuration
 
@@ -523,6 +545,66 @@ The application cancels requests after 15 seconds.
 
 Check backend logs, model loading errors and machine resources.
 Your unfinished answers remain available so the request can be retried.
+
+## Deployment
+
+The application is deployed on Render using two independent
+services connected to the same GitHub repository.
+
+### Backend — Render Web Service
+
+| Configuration | Value |
+|---|---|
+| Runtime | Python 3 |
+| Root Directory | `backend` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Health Check Path | `/` |
+| Branch | `main` |
+
+The backend loads the serialized machine learning pipeline
+and exposes prediction endpoints through FastAPI.
+
+### Frontend — Render Static Site
+
+| Configuration | Value |
+|---|---|
+| Root Directory | `frontend` |
+| Build Command | None |
+| Publish Directory | `.` |
+| Branch | `main` |
+
+The frontend is served as a static website without any
+framework-specific build process.
+
+### Environment Configuration
+
+The frontend automatically detects whether it is running
+locally or in production.
+
+The API base URL is configured in:
+
+```text
+frontend/js/config.js
+```
+
+Local development uses:
+
+```text
+http://127.0.0.1:8000
+```
+
+Production uses:
+
+```text
+https://social-media-wellbeing-predictor-ml-1.onrender.com/
+```
+
+The frontend communicates with the deployed backend through
+HTTPS requests.
+
+Both services support automatic deployment when relevant changes
+are pushed to the configured GitHub branch.
 
 ## Future improvements
 
